@@ -11,7 +11,105 @@
         <SolidColorBrush x:Key="ColorTextoSecundario" Color="#5F5F5F"/>
         <SolidColorBrush x:Key="ColorFondoTarjeta" Color="#FFFFFF"/>
 
-        <!-- Ejercicio 4: añade aquí los estilos comunes -->
+        <!-- Colores auxiliares (también aquí, para no escribir ningún color en las ventanas) -->
+        <SolidColorBrush x:Key="ColorTextoClaro" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ColorFondoBarra" Color="#F0F0F0"/>
+        <SolidColorBrush x:Key="ColorBorde" Color="#E0E0E0"/>
+
+        <!-- Colores de los botones (los mismos que en ExamenUD01) -->
+        <SolidColorBrush x:Key="ColorBoton" Color="#2F6FED"/>
+        <SolidColorBrush x:Key="ColorBotonFondo" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="ColorBotonBorde" Color="#D7DEE8"/>
+
+        <!-- ================= Estilos comunes (ejercicio 4) ================= -->
+
+        <!-- Etiqueta que va encima de cada campo del formulario -->
+        <Style x:Key="Etiqueta" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,8,0,3"/>
+        </Style>
+
+        <!-- Mismo alto y margen para TextBox, ComboBox y DatePicker -->
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+        <Style TargetType="DatePicker">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+
+        <!-- Mensaje de error bajo un campo: oculto hasta que haga falta -->
+        <Style x:Key="MensajeError" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource ColorError}"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Visibility" Value="Collapsed"/>
+        </Style>
+
+        <!-- Botones: el principal (azul) y el secundario (blanco con borde), como en ExamenUD01 -->
+        <Style x:Key="BotonPrincipal" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource ColorBoton}"/>
+            <Setter Property="Foreground" Value="{StaticResource ColorTextoClaro}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ColorBoton}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="MinWidth" Value="120"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <!-- Sin esto un botón deshabilitado (Ver detalle, Registrar devolución) se vería igual que uno activo -->
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="BotonSecundario" TargetType="Button" BasedOn="{StaticResource BotonPrincipal}">
+            <Setter Property="Background" Value="{StaticResource ColorBotonFondo}"/>
+            <Setter Property="Foreground" Value="{StaticResource ColorBoton}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ColorBotonBorde}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- Panel blanco con borde de la ventana de detalle -->
+        <Style x:Key="Tarjeta" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource ColorFondoTarjeta}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ColorBorde}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="16,8"/>
+        </Style>
+
+        <!-- Filas de la ventana de detalle -->
+        <Style x:Key="DetalleTitulo" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource ColorTextoSecundario}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,9"/>
+        </Style>
+        <Style x:Key="DetalleValor" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,9"/>
+        </Style>
 
     </Application.Resources>
 </Application>
