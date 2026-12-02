@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="plato_verde">#235A47</color>
+  <color name="plato_verde_oscuro">#163E32</color>
+  <color name="plato_fondo">#F4F6F1</color>
+  <color name="plato_tarjeta">#FFFFFF</color>
+  <color name="plato_texto">#1C2D26</color>
+  <color name="plato_texto_secundario">#4C5E54</color>
+  <color name="plato_borde">#D5DDD4</color>
+</resources>

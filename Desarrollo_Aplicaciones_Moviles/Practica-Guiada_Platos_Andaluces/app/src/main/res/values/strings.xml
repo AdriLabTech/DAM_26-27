@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Platos andaluces</string>
+  <string name="ayuda_lista">Mantén pulsada una ficha o toca sus tres puntos.</string>
+  <string name="lista_vacia">Todavía no hay platos. Pulsa + para añadir uno.</string>
+  <string name="nuevo_plato">Nuevo plato</string>
+  <string name="modificar_plato">Modificar plato</string>
+  <string name="acerca_de">Acerca de</string>
+  <string name="texto_acerca_de">Platos andaluces es una práctica de PMDM sobre listas, menús y comunicación entre actividades.</string>
+  <string name="acciones_de">Opciones de %1$s</string>
+  <string name="acciones_ficha">Opciones de la ficha</string>
+  <string name="etiqueta_nombre">Nombre del plato</string>
+  <string name="pista_nombre">Ej. Pastel cordobés</string>
+  <string name="etiqueta_ciudad">Ciudad de procedencia</string>
+  <string name="pista_ciudad">Ej. Córdoba</string>
+  <string name="etiqueta_tipo">Tipo de plato</string>
+  <string name="guardar">Guardar</string>
+  <string name="cancelar">Cancelar</string>
+  <string name="aceptar">Aceptar</string>
+  <string name="modificar">Modificar</string>
+  <string name="borrar">Borrar</string>
+  <string name="titulo_borrar">Borrar plato</string>
+  <string name="confirmar_borrado">¿Seguro que quieres borrar «%1$s»?</string>
+  <string name="error_nombre">Escribe el nombre del plato.</string>
+  <string name="error_ciudad">Escribe una ciudad.</string>
+  <string name="plato_anadido">Plato añadido</string>
+  <string name="plato_modificado">Plato modificado</string>
+  <string name="plato_borrado">Plato borrado</string>
+  <string-array name="tipos_plato">
+    <item>Primero</item>
+    <item>Segundo</item>
+    <item>Plato único</item>
+    <item>Postre</item>
+  </string-array>
+</resources>

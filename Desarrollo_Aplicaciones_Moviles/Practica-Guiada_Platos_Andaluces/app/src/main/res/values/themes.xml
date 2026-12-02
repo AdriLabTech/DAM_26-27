@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<resources>
+  <style name="Theme.PlatosAndaluces" parent="Theme.MaterialComponents.Light.NoActionBar">
+    <item name="colorPrimary">@color/plato_verde</item>
+    <item name="colorPrimaryVariant">@color/plato_verde_oscuro</item>
+    <item name="colorOnPrimary">@android:color/white</item>
+    <item name="colorSecondary">@color/plato_verde</item>
+    <item name="colorOnSecondary">@android:color/white</item>
+    <item name="colorSurface">@color/plato_tarjeta</item>
+    <item name="colorOnSurface">@color/plato_texto</item>
+    <item name="android:WindowBackground">@color/plato_fondo</item>
+  </style>
+</resources>
