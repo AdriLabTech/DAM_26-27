@@ -1,0 +1,632 @@
+%=====================================================================
+%  PLATOS ANDALUCES — Práctica guiada PMDM (UT2)
+%  Memoria con el mismo diseño que el Trabajo 1 (azul marino y verde petróleo)
+%  Compilar:  ./build.sh   (TeX Live en Podman)   o   latexmk -pdf main.tex
+%
+%  Las capturas se buscan en figs/<nombre>.png. Si una no existe, se dibuja
+%  un recuadro «Captura pendiente» del mismo tamaño, así el PDF compila siempre.
+%=====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot,es-noindentfirst]{babel}
+
+%--- Tipografía (pdfLaTeX): serif para titulares, IBM Plex Sans para el cuerpo y mono para código ---
+\usepackage[sfdefault]{plex-sans}       % texto de cuerpo
+\usepackage[varqu,varl]{inconsolata}   % datos, etiquetas y código
+\newcommand{\fraunces}{\fontfamily{qpl}\selectfont}  % TeX Gyre Pagella
+\newcommand{\mono}{\ttfamily}
+\usepackage{microtype}
+\usepackage{parskip}
+\setlength{\parskip}{0.65em}
+\linespread{1.07}
+
+\usepackage[a4paper,top=2.6cm,bottom=2.4cm,left=2.3cm,right=2.1cm,headheight=18pt]{geometry}
+
+%--- Paleta: azul marino + verde petróleo sobre papel blanco ---------------
+\usepackage[table]{xcolor}
+\definecolor{paper}{HTML}{FFFFFF}
+\definecolor{ink}{HTML}{1C2433}
+\definecolor{navy}{HTML}{0B2545}
+\definecolor{navylight}{HTML}{1D3F6E}
+\definecolor{teal}{HTML}{0E8F86}
+\definecolor{tealsoft}{HTML}{E7F4F2}
+\definecolor{amber}{HTML}{D98E04}
+\definecolor{ambersoft}{HTML}{FFF5DE}
+\definecolor{graytext}{HTML}{5B6577}
+\definecolor{line}{HTML}{D5DBE5}
+\definecolor{softblue}{HTML}{EEF2F8}
+\definecolor{bluesoft}{HTML}{EAF0FA}
+\definecolor{codebg}{HTML}{F6F8FB}
+\color{ink}
+
+%--- Gráficos y cajas ---------------------------------------------------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,arrows.meta}
+\usepackage[most]{tcolorbox}
+\usepackage{fontawesome5}
+\usepackage[font={small,color=graytext},labelfont={bf,color=navy},
+  labelsep=period,skip=6pt]{caption}
+
+%--- Tablas -------------------------------------------------------------
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{makecell}
+\renewcommand{\arraystretch}{1.32}
+\setlength{\tabcolsep}{6pt}
+\setlength{\arrayrulewidth}{0.3pt}
+\arrayrulecolor{line}
+\setlength{\heavyrulewidth}{0.8pt}
+\setlength{\lightrulewidth}{0.3pt}
+
+%--- Varios -------------------------------------------------------------
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\usepackage{fancyhdr}
+\usepackage{ragged2e}
+\usepackage{csquotes}
+\usepackage{amssymb}
+
+%--- Código (listings no trae Kotlin: se define aquí) --------------------
+\usepackage{listings}
+\lstdefinelanguage{Kotlin}{
+	morekeywords={package,import,class,data,object,fun,val,var,if,else,when,return,
+		private,override,companion,null,true,false,this,is,in,as},
+	sensitive=true,
+	morecomment=[l]{//}, morecomment=[s]{/*}{*/},
+	morestring=[b]", morestring=[b]'
+}
+\lstset{
+	basicstyle=\ttfamily\footnotesize\color{ink},
+	keywordstyle=\color{navylight}\bfseries,
+	commentstyle=\color{graytext}\itshape,
+	stringstyle=\color{teal!85!black},
+	backgroundcolor=\color{codebg},
+	frame=leftline, framerule=3pt, rulecolor=\color{teal},
+	xleftmargin=8pt, framexleftmargin=8pt, framesep=6pt,
+	aboveskip=0.8em, belowskip=0.6em,
+	columns=fullflexible, keepspaces=true, breaklines=true,
+	showstringspaces=false, tabsize=4,
+	literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+	         {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+}
+
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+	colorlinks=true,
+	linkcolor=navy,
+	urlcolor=teal,
+	citecolor=teal,
+	pdftitle={Platos andaluces: catálogo con RecyclerView},
+	pdfauthor={Adrián Velasco Mañas},
+	pdfsubject={Práctica guiada de PMDM (UT2): listas, menús y comunicación entre actividades},
+	bookmarksnumbered=true,
+	breaklinks=true
+}
+
+%--- Secciones ------------------------------------------------------------
+\titleformat{\section}
+{\fraunces\bfseries\fontsize{21}{25}\selectfont\color{navy}}
+{\colorbox{navy}{\textcolor{white}{\sffamily\bfseries\large\ \thesection\ }}\hspace{0.7em}}
+{0pt}
+{}
+[\vspace{0.4em}{\color{teal}\rule{2.2cm}{2.5pt}}{\color{line}\rule{\dimexpr\linewidth-2.2cm\relax}{0.8pt}}]
+
+\titleformat{name=\section,numberless}
+{\fraunces\bfseries\fontsize{21}{25}\selectfont\color{navy}}
+{}
+{0pt}
+{}
+[\vspace{0.4em}{\color{teal}\rule{2.2cm}{2.5pt}}{\color{line}\rule{\dimexpr\linewidth-2.2cm\relax}{0.8pt}}]
+
+\titleformat{\subsection}
+{\fraunces\bfseries\Large\color{navy}}
+{\textcolor{teal}{\sffamily\bfseries\thesubsection}}
+{0.7em}
+{}
+[\vspace{-0.3em}{\color{line}\rule{\linewidth}{0.8pt}}]
+
+\titleformat{\subsubsection}
+{\bfseries\large\color{navylight}}
+{\textcolor{teal}{\thesubsubsection}}
+{0.6em}
+{}
+[]
+
+\titlespacing*{\section}{0pt}{2.4ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{2ex plus 1ex minus .2ex}{1ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{1.6ex plus 1ex minus .2ex}{0.8ex plus .2ex}
+
+%--- Índice -------------------------------------------------------------
+\contentsmargin{1.2em}
+\titlecontents{section}
+[0em]
+{\vspace{0.6em}\bfseries\color{navy}}
+{\makebox[2.4em][l]{\colorbox{navy}{\color{white}\ \thecontentslabel\ }}}
+{\hspace*{2.4em}}
+{\titlerule*[0.5pc]{\color{line}.}\color{navy}\contentspage}
+[]
+
+\titlecontents{subsection}
+[2.6em]
+{\vspace{0.1em}\small\color{graytext}}
+{\textcolor{teal}{\thecontentslabel}\hspace{0.7em}}
+{}
+{\titlerule*[0.5pc]{\color{line}.}\color{graytext}\contentspage}
+
+%--- Encabezado y pie ---------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\color{graytext}\sffamily\footnotesize\textbf{Platos andaluces}}
+\fancyhead[R]{\color{graytext}\sffamily\footnotesize\nouppercase{\leftmark}}
+\fancyfoot[C]{\tikz[baseline]{\node[fill=navy,text=white,rounded corners=2pt,
+	inner sep=4pt,font=\sffamily\bfseries\footnotesize,minimum width=8mm]{\thepage};}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+	\fancyhf{}
+	\fancyfoot[C]{\tikz[baseline]{\node[fill=navy,text=white,rounded corners=2pt,
+		inner sep=4pt,font=\sffamily\bfseries\footnotesize,minimum width=8mm]{\thepage};}}
+	\renewcommand{\headrulewidth}{0pt}
+}
+
+%--- Cajas ----------------------------------------------------------------
+\tcbset{claro/.style={enhanced jigsaw, breakable, boxrule=0pt, arc=3pt,
+	left=12pt, right=12pt, top=9pt, bottom=9pt, fontupper=\small,
+	colupper=ink, leftrule=4pt}}
+
+\newtcolorbox{notabox}[1][]{claro, colback=tealsoft, colframe=teal, #1}
+\newtcolorbox{warnbox}[1][]{claro, colback=ambersoft, colframe=amber, #1}
+\newtcolorbox{ideabox}[1][]{claro, colback=bluesoft, colframe=navylight, #1}
+\newtcolorbox{fuentesbox}[1][]{claro, colback=softblue, colframe=line, leftrule=3pt,
+	top=7pt, bottom=7pt, fontupper=\footnotesize, #1}
+
+%--- Comandos rápidos ---------------------------------------------------
+\newcommand{\code}[1]{\texttt{\color{navylight}#1}}
+\newcommand{\archivo}[1]{\texttt{\color{teal!85!black}#1}}
+\newcommand{\flecha}{\,$\rightarrow$\,}
+\newcommand{\campo}[1]{\textbf{\color{navy}#1}}
+
+%--- Capturas ---------------------------------------------------------------
+% \imagen{opciones}{nombre}{alto del hueco}: la imagen con marco fino o,
+% si figs/<nombre>.png no existe todavía, un recuadro de aviso del mismo tamaño.
+\newcommand{\imagen}[3]{%
+	\IfFileExists{figs/#2.png}{%
+		{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.7pt}%
+		 \color{line}\fbox{\color{ink}\includegraphics[#1]{figs/#2}}}%
+	}{%
+		\tikz\node[draw=amber, dashed, line width=0.8pt, fill=ambersoft, rounded corners=3pt,
+			minimum width=0.46\linewidth, minimum height=#3, align=center,
+			font=\sffamily\footnotesize, text=amber!70!black]
+			{\faCamera\\[3pt]\textbf{Captura pendiente}\\[2pt]\texttt{figs/\detokenize{#2}.png}};%
+	}%
+}
+
+% Captura de ancho completo (Android Studio, etc.)
+\newcommand{\captura}[4][width=0.8\linewidth]{%
+	\begin{figure}[H]
+		\centering
+		\imagen{#1}{#2}{6cm}
+		\caption{#3}
+		\label{#4}
+	\end{figure}%
+}
+
+% Dos capturas del móvil, una al lado de la otra
+% \parmovil{img1}{pie1}{etiq1}{img2}{pie2}{etiq2}
+\newlength{\altomovil}\setlength{\altomovil}{9.6cm}
+\newcommand{\parmovil}[6]{%
+	\begin{figure}[H]
+		\centering
+		\begin{minipage}[t]{0.47\linewidth}\centering
+			\imagen{height=\altomovil}{#1}{\altomovil}
+			\captionof{figure}{#2}\label{#3}
+		\end{minipage}\hfill
+		\begin{minipage}[t]{0.47\linewidth}\centering
+			\imagen{height=\altomovil}{#4}{\altomovil}
+			\captionof{figure}{#5}\label{#6}
+		\end{minipage}
+	\end{figure}%
+}
+
+% Una sola captura del móvil
+\newcommand{\movil}[3]{%
+	\begin{figure}[H]
+		\centering
+		\imagen{height=\altomovil}{#1}{\altomovil}
+		\caption{#2}
+		\label{#3}
+	\end{figure}%
+}
+
+%=====================================================================
+\begin{document}
+
+	%=====================================================================
+	%  PORTADA
+	%=====================================================================
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture, overlay]
+			\fill[paper] (current page.north west) rectangle (current page.south east);
+			% bloque marino superior con corte diagonal
+			\fill[navy] (current page.north west) -- (current page.north east)
+				-- ([yshift=-18.2cm]current page.north east) -- ([yshift=-15.4cm]current page.north west) -- cycle;
+			\fill[teal] ([yshift=-15.4cm]current page.north west) -- ([yshift=-18.2cm]current page.north east)
+				-- ([yshift=-18.8cm]current page.north east) -- ([yshift=-16.0cm]current page.north west) -- cycle;
+			% anillos geométricos
+			\foreach \r/\o in {1.4/0.55, 2.4/0.35, 3.4/0.22, 4.4/0.12} {
+				\draw[white, opacity=\o, line width=0.8pt] ([xshift=-3.2cm, yshift=-5.2cm]current page.north east) circle (\r cm);
+			}
+			\fill[teal] ([xshift=-3.2cm, yshift=-5.2cm]current page.north east) circle (0.55cm);
+			\fill[white, opacity=0.9] ([xshift=-7.3cm, yshift=-2.6cm]current page.north east) circle (0.13cm);
+			% rejilla de puntos
+			\foreach \x in {0,...,10} {\foreach \y in {0,...,6} {
+				\fill[white, opacity=0.22] ([xshift=2.1cm+\x*0.5cm, yshift=-9.3cm-\y*0.5cm]current page.north west) circle (0.025cm);
+			}}
+			% franja inferior
+			\fill[navy] (current page.south west) rectangle ([yshift=0.5cm]current page.south east);
+			\fill[teal] (current page.south west) rectangle ([xshift=5cm, yshift=0.5cm]current page.south west);
+		\end{tikzpicture}
+
+		\vspace*{1.1cm}
+		{\color{teal!35!white}\sffamily\bfseries\footnotesize PRÁCTICA GUIADA · UT2}\\[0.35em]
+		{\color{white}\sffamily Desarrollo de Aplicaciones Móviles}
+
+		\vspace{2.6cm}
+		{\color{white}\fraunces\bfseries\fontsize{40}{46}\selectfont Platos\\ andaluces:\\ {\color{teal!45!white}catálogo con\\ RecyclerView}}
+
+		\vspace{0.9cm}
+		{\color{white!80!navy}\sffamily\large Listas, menús y comunicación\\ entre actividades en Kotlin.}
+
+		\vfill
+		\begin{tcolorbox}[enhanced, colback=white, colframe=line, boxrule=0.8pt, arc=3pt,
+			borderline west={4pt}{0pt}{teal},
+			left=16pt, right=16pt, top=13pt, bottom=13pt]
+			\begin{tabular}{@{}>{\sffamily\bfseries\color{teal}}p{2.8cm} >{\sffamily\color{ink}}p{10.5cm}@{}}
+				Nombre  & Adrián Velasco Mañas \\[0.4em]
+				Curso   & 2º DAMP (Desarrollo de Aplicaciones Multiplataforma) \\[0.4em]
+				Módulo  & Programación multimedia y dispositivos móviles \\[0.4em]
+				Entrega & 08/12/2026 \\
+			\end{tabular}
+		\end{tcolorbox}
+
+		\vspace{1.3cm}
+	\end{titlepage}
+
+	%=====================================================================
+	%  ÍNDICE
+	%=====================================================================
+	\newpage
+	{\sffamily
+		\renewcommand{\contentsname}{\fraunces\bfseries\color{navy}\Huge Índice}
+		\tableofcontents
+	}
+	\thispagestyle{plain}
+
+	%=====================================================================
+	%  INTRODUCCIÓN
+	%=====================================================================
+	\newpage
+	\section*{Introducción}
+	\addcontentsline{toc}{section}{Introducción}
+	\markboth{Introducción}{Introducción}
+
+	En esta práctica se construye una aplicación Android con vistas XML y Kotlin que muestra un catálogo de platos típicos andaluces. La pantalla principal enseña las fichas en un \code{RecyclerView}; desde la barra superior se pueden añadir platos y consultar un diálogo \enquote{Acerca de}, y desde cada ficha se abre un menú contextual para modificarla o borrarla. El alta y la modificación comparten un mismo formulario, que vive en una segunda actividad y devuelve el resultado a la principal.
+
+	\begin{ideabox}
+		\textbf{Datos del proyecto.} Paquete \code{com.ejemplo.platosandaluces} · \code{Sdk} 37 · Kotlin con vistas XML, Material Components y RecyclerView.
+	\end{ideabox}
+
+	%=====================================================================
+	%  1. PREPARAR LOS ARCHIVOS
+	%=====================================================================
+	\section{Preparación del proyecto}\label{sec:preparar}
+
+	\subsection{Proyecto y estructura de carpetas}
+
+  Aquí se parte de un proyecto de Android con la plantilla 'Empty Views Activity', con lenguaje Kotlin (como es evidente). Tal y como explica la práctica, los ficheros de la vista "Project" quedan todos juntos en la carpeta del paquete y los ficheros XML se encuentra en \archivo{app/src/main/res} (El manifiesto en la ruta de cualquier proyecto por defecto -> \archivo{app/src/main}). Con todo esto, podemos ponernos en marcha para construir este delicioso proyecto.
+
+
+  \captura[width=0.42\linewidth]{AS_estructura}{Estructura del proyecto en Android Studio con las carpetas \archivo{kotlin+java}, \archivo{res/drawable}, \archivo{res/layout}, \archivo{res/menu} y \archivo{res/values}.}{fig:estructura}
+
+	\subsection{Recursos: colores, textos, tema e iconos}
+
+	Gracias a los ficheros ubicados en \archivo{res/values}, podemos definir:
+
+	\begin{itemize}[leftmargin=1.4em, itemsep=2pt]
+		\item \archivo{colors.xml}: la paleta verde de la aplicación (\code{plato\_verde}, \code{plato\_fondo}, \code{plato\_texto}…) al puro estilo de Córdoba.
+		\item \archivo{strings.xml}: todos los textos visibles, los mensajes de error y de confirmación, y el \code{string-array} \code{tipos\_plato} con las cuatro opciones del \code{Spinner}.
+		\item \archivo{themes.xml}: el tema \code{Theme.PlatosAndaluces}, heredada de \code{Theme.MaterialComponents.Light.NoActionBar}.
+	\end{itemize}
+
+	\subsection{Manifiesto inicial}
+
+  El manifiesto provisional declara solamente \code{MainActivity}, con el filtro \code{MAIN}/\code{LAUNCHER} y el tema \code{@style/Theme.PlatosAndaluces}, pero posteriormente, en el apartado 5 lo ampliaremos con la seccion del formulario.
+
+	%=====================================================================
+	%  2. LAYOUTS
+	%=====================================================================
+	\section{Diseño de la lista y de la ficha}\label{sec:layouts}
+
+	\subsection{Pantalla principal: \texttt{activity\_main.xml}}
+
+  La raíz es un \code{LinearLayout} vertical con \code{android:id="@+id/main"} (identificador), que busca el código de la plantilla para aplicar los márgenes del sistema. ¿Que contiene?:
+
+	\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+		\item La \code{Toolbar} de AppCompat \code{toolbarLista}, que actua como barra de acciones.
+		\item Un texto de ayuda (\enquote{Mantén pulsada una ficha o toca sus tres puntos}).
+    \item Un \code{FrameLayout} para que ocupe todo el espacio que deja libre la cabecera. Dentro de este encontramos el \code{RecyclerView} \code{rvPlatos} y el aviso \code{tvVacio}, que comparten el área (SOLO se ve cuando la lista esta vacia).
+	\end{enumerate}
+
+	\subsection{Ficha de un plato: \texttt{item\_plato.xml}}
+
+  Esta es la plantilla qu el adaptador usa cunado quiere crear un nuevo plato. Como se ve en la imagen, tenemos un LinearLayout horizontal con el fondo, bordes y esquinas redondeadas especificadas. Ademas, a la izquierda tenemos de forma apilada \code{tvNombre}, \code{tvCiudad} y \code{tvTipo} y a la derecha está el botón \code{btOpciones}, con un área táctil de unos 48\,dp. Los atributos \code{tools:text}, \code{tools:listitem} y \code{tools:itemCount} solo afectan a la vista previa de la pestaña \emph{Design}.
+
+	\captura{AS_item_plato}{\archivo{item\_plato.xml} en vista \emph{Split}: XML de la ficha y su vista previa.}{fig:itemplato}
+
+	%=====================================================================
+	%  3. RECYCLERVIEW
+	%=====================================================================
+	\section{Datos en el RecyclerView}\label{sec:recycler}
+
+	\subsection{Modelo: la \emph{data class} \texttt{Plato}}
+
+	Cada ficha es un objeto \code{Plato} con cuatro propiedades: \code{id}, \code{nombre}, \code{ciudad} y \code{tipo}. El \code{id} sirve para localizar el objeto al modificarlo o borrarlo. En \archivo{Plato.kt} encontramos \code{platosDeEjemplo()}, que carga las seis fichas iniciales, y el \code{aBundle()} / \code{desdeBundle()}, que empaqueta y reconstruye un plato para enviarlo entre actividades.
+
+	\begin{lstlisting}[language=Kotlin]
+data class Plato(
+    val id: Int,
+    val nombre: String,
+    val ciudad: String,
+    val tipo: String
+)
+	\end{lstlisting}
+
+	\subsection{Adaptador: \texttt{PlatoAdapter}}
+
+	\begin{xltabular}{\linewidth}{@{}>{\leavevmode\bfseries\color{navy}}p{4.2cm} X@{}}
+		\toprule
+		\rowcolor{navy}\textcolor{white}{Parte} & \textcolor{white}{\bfseries Qué hace} \\
+		\midrule
+		\code{PlatoViewHolder} & Localiza los \code{TextView} de una ficha y guarda sus referencias. \\
+		\code{onCreateViewHolder()} & Infla \archivo{item\_plato.xml} para crear una vista nueva. \\
+		\code{onBindViewHolder()} & Lee \code{platos[position]} y escribe sus valores en una vista que puede haberse usado antes para otro plato. \\
+		\code{getItemCount()} & Devuelve el número de fichas de la lista. \\
+		\bottomrule
+		\caption{Partes del adaptador.}
+	\end{xltabular}
+
+	\subsection{Conexión en \texttt{MainActivity}}
+
+	En \code{onCreate()}, después del código de la plantilla, se conecta la barra con \code{setSupportActionBar()}, se asigna al \code{RecyclerView} un \code{LinearLayoutManager} (fichas en vertical) y se le pasa el adaptador. La lista \code{platos} se declara como \code{MutableList} en la actividad, que es quien la modifica; el adaptador la recibe como \code{List}, porque solo necesita leerla.
+
+	\parmovil{01_lista_inicial}{Lista inicial con las seis fichas de ejemplo.}{fig:lista-inicial}
+	         {02_lista_final}{Desplazamiento hasta la última ficha (Pionono).}{fig:lista-final}
+
+	%=====================================================================
+	%  4. MENÚ DE BARRA
+	%=====================================================================
+	\section{Menú de la barra}\label{sec:menu}
+
+	\subsection{Opciones en \texttt{res/menu/menu\_principal.xml}}
+
+  El menú declara dos \code{item}: \code{accionNuevo}, con el icono \archivo{ic\_nuevo}, y \code{accionAcerca}, con el texto \enquote{Acerca de}. Cada \code{android:id} se usa como identificador (desde Kotlin y cada \code{android:title} apunta a \archivo{strings.xml}).
+
+	\subsection{Carga del menú y respuesta a las pulsaciones}
+
+	El método \code{configurarMenuBarra()} registra un \code{MenuProvider} con \code{addMenuProvider(<LO QUE SEA...>, this)}. En \code{onCreateMenu()} se infla \code{R.menu.menu\_principal} y en \code{onMenuItemSelected()}, un \code{when (item.itemId)} decide qué hacer: el + abre el formulario (en el paso 4 solo mostraba un \code{Toast} provisional) y \enquote{Acerca de} llama a \code{mostrarAcercaDe()}, que abre un \code{MaterialAlertDialog}.
+
+	\parmovil{03_menu_desbordamiento}{Menú de desbordamiento abierto desde los tres puntos de la barra.}{fig:desbordamiento}
+	         {04_acerca_de}{Diálogo \enquote{Acerca de}, que se cierra con \enquote{Aceptar}.}{fig:acerca}
+
+	%=====================================================================
+	%  5. SEGUNDA ACTIVIDAD
+	%=====================================================================
+	\section{Alta de platos con una segunda actividad}\label{sec:editor}
+
+	\subsection{Formulario: \texttt{EditorPlatoActivity}}
+
+	El layout \archivo{activity\_editor\_plato.xml} tiene su propia barra, dos \code{EditText} (nombre y ciudad) con sus etiquetas, un \code{Spinner} con el tipo de plato y los botones \enquote{Guardar} y \enquote{Cancelar}, todo dentro de un \code{ScrollView} para llegar a los botones con el teclado abierto. El \code{Spinner} se rellena con \code{ArrayAdapter.createFromResource()} a partir de \code{R.array.tipos\_plato}.
+
+	El manifiesto declara las dos actividades: \code{MainActivity} conserva el filtro \code{MAIN}/\code{LAUNCHER} y \code{EditorPlatoActivity} es interna, porque solo se abre desde la principal con un \code{Intent} explícito.
+
+	\subsection{Recorrido de un alta}
+
+	\begin{figure}[H]
+		\centering
+		\begin{tikzpicture}[
+			caja/.style={draw=teal, line width=0.8pt, fill=tealsoft, rounded corners=3pt,
+				minimum width=4.1cm, minimum height=1.5cm, align=center, font=\sffamily\small},
+			flecha/.style={-{Stealth[length=6pt]}, line width=1pt, color=navy}]
+			\node[caja] (a) {\textbf{1. Barra}\\ el + llama a\\ \code{abrirFormulario()}};
+			\node[caja, right=0.9cm of a] (b) {\textbf{2. Editor}\\ Guardar devuelve el\\ \code{Bundle} con \code{RESULT\_OK}};
+			\node[caja, right=0.9cm of b] (c) {\textbf{3. Lista}\\ la principal añade el\\ plato y avisa al adaptador};
+			\draw[flecha] (a) -- (b);
+			\draw[flecha] (b) -- (c);
+		\end{tikzpicture}
+		\caption{Recorrido de los datos al crear una ficha.}
+	\end{figure}
+
+	\code{abrirFormulario()} lanza el editor con el \code{ActivityResultLauncher} \code{abrirEditor}. En \code{guardar()} se recortan los espacios con \code{trim()}; si falta el nombre o la ciudad, el campo muestra un error y no se cierra el formulario. Con datos válidos se construye el \code{Plato}, se empaqueta con \code{aBundle()} y se devuelve con \code{setResult(RESULT\_OK, \dots)} y \code{finish()}.
+
+	\begin{lstlisting}[language=Kotlin]
+private val abrirEditor = registerForActivityResult(
+    ActivityResultContracts.StartActivityForResult()
+) { resultado ->
+    if (resultado.resultCode == Activity.RESULT_OK) {
+        val datos = resultado.data?.getBundleExtra(Plato.EXTRA_PLATO)
+        Plato.desdeBundle(datos)?.let { aplicarResultado(it) }
+    }
+}
+	\end{lstlisting}
+
+	Un plato nuevo llega con \code{id = 0}. La principal le asigna un identificador mayor que el máximo actual, lo añade con \code{add()}, avisa con \code{notifyItemInserted()}, desplaza la lista hasta la nueva ficha y muestra \enquote{Plato añadido}.
+
+	\parmovil{05_formulario_vacio}{Formulario vacío al pulsar +.}{fig:form-vacio}
+	         {06_formulario_error}{Guardar con campos vacíos: se marca el primer campo obligatorio.}{fig:form-error}
+
+	\parmovil{07_formulario_relleno}{Alta de \emph{Pastel cordobés} · Córdoba · Postre.}{fig:form-relleno}
+	         {08_plato_anadido}{La séptima ficha aparece al final y se muestra \enquote{Plato añadido}.}{fig:anadido}
+
+	%=====================================================================
+	%  6. MODIFICAR Y BORRAR
+	%=====================================================================
+	\section{Modificación y borrado desde cada ficha}\label{sec:fichas}
+
+	\subsection{Menú contextual de la ficha}
+
+  El menú \archivo{res/menu/menu\_plato.xml} tiene dos opciones, \code{accionModificar} y \code{accionBorrar}, y lo comparten todas las fichas (como resulta logico). Se asocia en \code{onBindViewHolder()} con \code{setOnCreateContextMenuListener}, de forma que cada vez que una vista se enlaza con un plato el menú recibe ese plato concreto. El encabezado del menú muestra su nombre.
+
+	\begin{lstlisting}[language=Kotlin]
+holder.itemView.setOnCreateContextMenuListener { menu, vista, _ ->
+    MenuInflater(vista.context).inflate(R.menu.menu_plato, menu)
+    menu.setHeaderTitle(plato.nombre)
+    menu.findItem(R.id.accionModificar).setOnMenuItemClickListener {
+        alModificar(plato); true
+    }
+    menu.findItem(R.id.accionBorrar).setOnMenuItemClickListener {
+        alBorrar(plato); true
+    }
+}
+	\end{lstlisting}
+
+	El menú se abre de dos formas: con una pulsación larga sobre la ficha o con el botón de los tres puntos, que llama a \code{holder.itemView.showContextMenu()}.
+
+	\parmovil{09_menu_contextual_larga}{Pulsación larga sobre \emph{Salmorejo cordobés}: el encabezado identifica la ficha.}{fig:ctx-larga}
+	         {10_menu_contextual_puntos}{Tres puntos de \emph{Pionono}: mismas opciones sobre su ficha.}{fig:ctx-puntos}
+
+	\subsection{Modificar: reutilizar el formulario}
+
+	\code{alModificar} llama a \code{abrirFormulario(it)}, que esta vez añade al \code{Intent} el plato como extra. El editor carga los valores en los controles, selecciona el tipo en el \code{Spinner} con \code{getPosition()} y conserva el \code{id} original. Al volver, la principal localiza la posición con \code{indexOfFirst \{ it.id == plato.id \}}, sustituye el objeto, llama a \code{notifyItemChanged()} y muestra \enquote{Plato modificado}.
+
+	\begin{xltabular}{\linewidth}{@{}>{\leavevmode\bfseries\color{navy}}p{2.4cm} X X X@{}}
+		\toprule
+		\rowcolor{navy}\textcolor{white}{Operación} & \textcolor{white}{\bfseries Qué recibe el editor} & \textcolor{white}{\bfseries Qué devuelve al guardar} & \textcolor{white}{\bfseries Qué hace la principal} \\
+		\midrule
+		Alta & Ningún extra & Plato con \code{id = 0} & Asigna \code{id}, \code{add()} y \code{notifyItemInserted()} \\
+		Modificación & El plato en un \code{Bundle} & El plato con su \code{id} original & Sustituye por \code{id} y \code{notifyItemChanged()} \\
+		\bottomrule
+		\caption{Diferencias entre alta y modificación.}
+	\end{xltabular}
+
+	\parmovil{11_formulario_modificar}{Formulario abierto con los datos de la ficha cargados.}{fig:form-mod}
+	         {12_plato_modificado}{La misma ficha se actualiza y aparece \enquote{Plato modificado}.}{fig:modificado}
+
+	\subsection{Borrar con confirmación}
+
+	\code{alBorrar} llama a \code{confirmarBorrado(it)}, que muestra un diálogo con el nombre del plato. Solo el botón "Borrar" llama a \code{borrarPlato()}: se busca la posición por \code{id}, se elimina con \code{removeAt()}, se avisa con \code{notifyItemRemoved()}, se muestra \enquote{Plato borrado} y se actualiza el aviso de lista vacía.
+
+	\parmovil{13_confirmar_borrado}{Diálogo de confirmación con el nombre del plato.}{fig:conf-borrado}
+	         {14_plato_borrado}{Tras confirmar desaparece solo esa ficha y se muestra \enquote{Plato borrado}.}{fig:borrado}
+
+	%=====================================================================
+	%  7. PRUEBAS
+	%=====================================================================
+	\section{Prueba de la aplicación completa}\label{sec:pruebas}
+
+	\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.4cm}@{}}
+		\toprule
+		\rowcolor{navy}\textcolor{white}{\bfseries Prueba} & \textcolor{white}{\bfseries Resultado esperado} & \textcolor{white}{\bfseries Figura} \\
+		\midrule
+		Abrir la app y bajar hasta la última ficha & Seis fichas con los textos correctos al subir y bajar & \ref{fig:lista-inicial}, \ref{fig:lista-final} \\
+		Tres puntos de la barra \flecha{} \enquote{Acerca de} & Diálogo que se cierra con \enquote{Aceptar} & \ref{fig:acerca} \\
+		+ y Guardar con nombre o ciudad vacíos & El formulario sigue abierto y marca el campo que falta & \ref{fig:form-error} \\
+		Añadir Pastel cordobés · Córdoba · Postre & Séptima ficha al final y \enquote{Plato añadido} & \ref{fig:anadido} \\
+		Pulsación larga y tres puntos de una ficha & Mismas opciones con el nombre de ese plato & \ref{fig:ctx-larga}, \ref{fig:ctx-puntos} \\
+		Editar el Pastel cordobés y guardar & Se actualiza la misma ficha y se mantiene el total & \ref{fig:modificado} \\
+		Modificar otra ficha y pulsar Atrás o Cancelar & La lista conserva los valores; no hay aviso & --- \\
+		Dos fichas con el mismo nombre; borrar una & Se borra exactamente la elegida & \ref{fig:duplicados} \\
+		Borrar todas (cancelando una vez) & Cancelar conserva la ficha; al final, mensaje de lista vacía & \ref{fig:vacia} \\
+		\bottomrule
+		\caption{Batería de pruebas de la guía.}
+	\end{xltabular}
+
+	\parmovil{15_duplicados}{Dos fichas con el mismo nombre y distinta ciudad, antes de borrar una.}{fig:duplicados}
+	         {16_lista_vacia}{Lista vacía: aparece el aviso y el + permite volver a añadir.}{fig:vacia}
+
+	\begin{notabox}
+		\textbf{Limitación conocida.} Las fichas viven en la lista de \code{MainActivity} mientras la actividad está en memoria. Si Android la recrea (por ejemplo, al girar el móvil), se vuelven a cargar las seis fichas iniciales.
+	\end{notabox}
+
+	%=====================================================================
+	%  PREGUNTAS FINALES
+	%=====================================================================
+	\section*{Preguntas finales}
+	\addcontentsline{toc}{section}{Preguntas finales}
+	\markboth{Preguntas finales}{Preguntas finales}
+
+	% Estas respuestas las escribe Adrián: son la parte que demuestra que entiende la práctica.
+	\subsubsection*{1. ¿Qué controla en el XML que + salga en la barra y \enquote{Acerca de} en el desbordamiento?}
+  
+  Lo controla el atributo \code{app:showAsAction} de cada uno de los elementos del menu (\code{item}), pero, ¿Porque?
+
+  Porque este atributo permite indicar si una opcion debe aparecer o no directamente en la barra de acciones o dentro del menú (los 3 puntitos)
+
+  El menú se encuentra definido dentro de \code{menu\_principal.xml} y contiene: \code{accionNuevo}, que es el boton '+' que aparece en la barra; y \code{accionAcerca}, que es la opcion 'Acerca de' que aparece dentro del menú de los 3 puntos. Este atributo tiene dos valores 'importantes', que son \code{always}, para intentar mostrar la opcion directamente en la barra de acciones, y \code{never}, que coloca la opcion en el menú (los 3 puntos).
+
+  En resumen (que me enrollo mucho), el atributo \code{app:showAsAction} controla donde se muestra cada opcion dentro del menu. En este caso, el boton de añadir tiene el valor \code{always}, por lo que aparece directamente en la barra, mientras que 'Acerca de' tiene el valor \code{never}, por lo que aparece dentro del menu de desbordamiento (los 3 puntos)
+
+	\subsubsection*{2. En un alta, ¿en qué actividad se añaden los datos a la lista y en cuál solo se rellenan?}
+
+  En el alta, los datos se rellenan en \code{EditorPlatoActivity}, que construye un objeto \code{Plato} y lo devuelve a \code{MainActivity}. Es en esta ultima actividad donde se añaden realmente los objetos a la lista, usando el mentodo \code{add()}. Una vez hecho, se llama a \code{notifyItemInserted} para, por sorpresa de nadie, notificar al adaptador de que se ha insertado una nueva ficha.
+
+	\begin{warnbox}
+    \textbf{IMPORTANTE} El editor no modifica directamente la lista de platos, su funcion es solamente recoger datos y devolverlos (asi como el camarero de un bar, no te hace la comida pero te la lleva hasta la mesa). La actividad principal es la responsable de gestionar la coleccion.
+	\end{warnbox}
+
+	\subsubsection*{3. ¿Por qué se busca por \texttt{id}? ¿Dónde están los tres avisos que actualizan una fila?}
+
+  Primeramente, respondo a la primera cuestion: ¿Por que buscamos por un ID?
+
+  La respuesta es simple: el identificador nos sirve para identificar cada plato de los demas (imagina tener que adivinar que plato es que tenemos que modificar, podriamos estar modificando uno que no es). Si buscaramos solamente por nombre o por otro atributo, no podriamos garantizar que el siempre estuvieramos accediendo al plato correcto.
+
+
+  Ahora, la segunda cuestion: ¿Donde están los tres avisos que actualizan una fila?
+
+  Los avisos de actualizacion de filas se encuentra en \code{MainActivity.kt}, mas concretamente dentro de las operaciones que modifican la lista, vamos a desglosarlo:
+
+	\begin{xltabular}{\linewidth}{@{}>{\leavevmode\bfseries\color{navy}}p{4.4cm} X X@{}}
+		\toprule
+		\rowcolor{navy}\textcolor{white}{Llamada} & \textcolor{white}{\bfseries Cuándo se utiliza} & \textcolor{white}{\bfseries Qué notifica} \\
+		\midrule
+		\code{notifyItemInserted()} & Al añadir un plato. & Que se ha insertado una nueva ficha. \\
+		\code{notifyItemChanged()} & Al modificar un plato. & Que una ficha existente ha cambiado. \\
+		\code{notifyItemRemoved()} & Al borrar un plato. & Que se ha eliminado una ficha. \\
+		\bottomrule
+		\caption{Avisos al adaptador que actualizan una fila.}
+	\end{xltabular}
+
+  Estas llamadas pertenecen al adaptador del \code{RecyclerView}, pero en este caso se invocan desde \code{MainActivity.kt} a través de \code{adapter}.
+
+	%=====================================================================
+	%  CONCLUSIONES Y REFERENCIAS
+	%=====================================================================
+	\section*{Conclusiones}
+	\addcontentsline{toc}{section}{Conclusiones}
+	\markboth{Conclusiones}{Conclusiones}
+
+  ¿Que podemos concluir con esta práctica?:
+  En esta práctica hemos podido entender como los datos pasan de una actividad a otra, ademas de conocer las diferentes formas de poder mostrar los datos, usando "variables" (y no datos hardcodeados) para definir textos, colores o parametros reutilizables. Otra de las cosas que hemos podido practicar es la carga y el inflado de datos hacia un objeto. Como pequeño apunte, puedo decir que me he quedado con ganas de cargar estos datos desde una base de datos (espero que en practicas posteriores podamos hacer algo parcido). En conclusion, esta es una practica muy completa para tocar todos los palos vistos en el curso, sobre todo para la parte visual y de carga de datos.
+
+	\section*{Referencias}
+	\addcontentsline{toc}{section}{Referencias}
+	\markboth{Referencias}{Referencias}
+
+	\begin{fuentesbox}
+		\begin{itemize}[leftmargin=1.2em, itemsep=3pt]
+			\item Android Developers. \emph{Add menus}. \url{https://developer.android.com/develop/ui/views/components/menus}
+			\item Android Developers. \emph{Get a result from an activity}. \url{https://developer.android.com/training/basics/intents/result}
+			\item Android Developers. \emph{Create dynamic lists with RecyclerView}. \url{https://developer.android.com/develop/ui/views/layout/recyclerview}
+			\item Práctica guiada \emph{Platos andaluces}, PMDM · UT2, 2.º DAM.
+		\end{itemize}
+	\end{fuentesbox}
+
+\end{document}

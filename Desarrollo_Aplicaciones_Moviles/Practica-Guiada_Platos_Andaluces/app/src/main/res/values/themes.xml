@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
   <style name="Theme.PlatosAndaluces" parent="Theme.MaterialComponents.Light.NoActionBar">
     <item name="colorPrimary">@color/plato_verde</item>
@@ -8,6 +8,10 @@
     <item name="colorOnSecondary">@android:color/white</item>
     <item name="colorSurface">@color/plato_tarjeta</item>
     <item name="colorOnSurface">@color/plato_texto</item>
-    <item name="android:WindowBackground">@color/plato_fondo</item>
+    <item name="android:windowBackground">@color/plato_fondo</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@color/plato_fondo</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
   </style>
 </resources>
